@@ -1,0 +1,27 @@
+name: Build gh-pages branch
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Assemble site (images are stored base64-encoded in b64/)
+        run: |
+          mkdir -p _site
+          cp index.html .nojekyll _site/
+          for f in b64/*.b64; do
+            base64 -d "$f" > "_site/$(basename "$f" .b64)"
+          done
+          ls -la _site
+      - name: Publish to gh-pages branch
+        uses: peaceiris/actions-gh-pages@v4
+        with:
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+          publish_dir: ./_site
+          publish_branch: gh-pages
+          force_orphan: true
